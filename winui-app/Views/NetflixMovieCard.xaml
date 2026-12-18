@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="LixfnetWinUI.Views.NetflixMovieCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Full-Bleed 16:9 Netflix Artwork Tile with GPU-Composited Hover Scale -->
+    <Border
+        x:Name="CardBorder"
+        CornerRadius="8"
+        Background="#1E1E24"
+        BorderBrush="#1CFFFFFF"
+        BorderThickness="1"
+        PointerEntered="CardBorder_PointerEntered"
+        PointerExited="CardBorder_PointerExited"
+        Tapped="CardBorder_Tapped">
+        <Border.ScaleTransition>
+            <Vector3Transition Duration="0:0:0.18" />
+        </Border.ScaleTransition>
+
+        <Grid>
+            <!-- Full-bleed edge-to-edge 16:9 artwork (NO black side pillars!) -->
+            <Image
+                x:Name="ArtworkImg"
+                Stretch="UniformToFill"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center" />
+
+            <!-- Smooth bottom dark gradient scrim (matches web MovieCard.tsx) -->
+            <Border IsHitTestVisible="False">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#00000000" Offset="0.0" />
+                        <GradientStop Color="#1A000000" Offset="0.42" />
+                        <GradientStop Color="#B8000000" Offset="0.78" />
+                        <GradientStop Color="#F2000000" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+
+            <!-- Top-left Red Ribbon Badge (TẬP MỚI / PHIM MỚI) -->
+            <Border
+                x:Name="RibbonBadge"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Margin="8"
+                CornerRadius="4"
+                Padding="6,2"
+                Background="#E50914"
+                Visibility="Collapsed"
+                IsHitTestVisible="False">
+                <TextBlock
+                    x:Name="RibbonText"
+                    FontSize="9.5"
+                    FontWeight="ExtraBold"
+                    Foreground="White"
+                    CharacterSpacing="30" />
+            </Border>
+
+            <!-- Top-right Compact Episode Pill -->
+            <Border
+                x:Name="EpisodeBadge"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Margin="8"
+                CornerRadius="4"
+                Padding="6,2"
+                Background="#BF0C0D12"
+                BorderBrush="#26FFFFFF"
+                BorderThickness="1"
+                IsHitTestVisible="False">
+                <TextBlock
+                    x:Name="EpisodeText"
+                    FontSize="10"
+                    FontWeight="SemiBold"
+                    Foreground="#F4F4F5" />
+            </Border>
+
+            <!-- Bottom Title & Compact Meta overlaid directly on artwork -->
+            <StackPanel
+                VerticalAlignment="Bottom"
+                Margin="10,0,10,8"
+                Spacing="1"
+                IsHitTestVisible="False">
+                <TextBlock
+                    x:Name="TitleText"
+                    FontSize="12.5"
+                    FontWeight="ExtraBold"
+                    Foreground="White"
+                    MaxLines="1"
+                    TextTrimming="CharacterEllipsis" />
+                <TextBlock
+                    x:Name="MetaText"
+                    FontSize="10.5"
+                    Foreground="#C4C4CC"
+                    MaxLines="1"
+                    TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

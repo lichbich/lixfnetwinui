@@ -1,0 +1,32 @@
+# ================= SECRETS & ENV (NEVER COMMIT TO GIT!) =================
+.env
+.env.*
+!.env.example
+firebasekey.json
+*firebase*key*.json
+*service-account*.json
+*.pem
+*.key
+
+# ================= RUST BUILD ARTIFACTS =================
+rust-core/target/
+rust-core/Cargo.lock
+*.dll
+*.pdb
+*.lib
+
+# ================= WINUI 3 / .NET BUILD ARTIFACTS =================
+winui-app/bin/
+winui-app/obj/
+winui-app/.vs/
+publish/
+installer-output/
+*.exe
+*.user
+*.suo
+*.cache
+
+# ================= OS / IDE =================
+.DS_Store
+Thumbs.db
+desktop.ini

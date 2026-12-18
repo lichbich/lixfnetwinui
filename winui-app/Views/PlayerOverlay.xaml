@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="LixfnetWinUI.Views.PlayerOverlay"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid
+        x:Name="RootGrid"
+        Background="#FF000000"
+        Visibility="Collapsed"
+        IsTabStop="True"
+        KeyDown="RootGrid_KeyDown"
+        PointerMoved="RootGrid_PointerMoved">
+
+        <!-- Native GPU Hardware-Accelerated WinUI 3 Video Player (0% WebView!) -->
+        <MediaPlayerElement
+            x:Name="VideoElement"
+            AreTransportControlsEnabled="False"
+            Stretch="Uniform"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch" />
+
+        <!-- Center Click Layer for Play/Pause & Double-click Fullscreen -->
+        <Grid Background="Transparent" Tapped="VideoSurface_Tapped" DoubleTapped="VideoSurface_DoubleTapped" />
+
+        <!-- Clean Buffering Spinner (Error text shown ONLY if playback fails) -->
+        <StackPanel
+            x:Name="BufferingPanel"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Spacing="10"
+            Visibility="Collapsed"
+            IsHitTestVisible="False">
+            <ProgressRing IsActive="True" Width="50" Height="50" Foreground="#E50914" />
+            <TextBlock x:Name="BufferingText" Foreground="#FCA5A5" FontSize="13" HorizontalAlignment="Center" Visibility="Collapsed" />
+        </StackPanel>
+
+        <!-- Custom Netflix-Style Overlay HUD -->
+        <Grid x:Name="HudOverlay" IsHitTestVisible="True">
+            <!-- Top Bar -->
+            <Grid VerticalAlignment="Top" Height="88" Padding="24,18,24,0">
+                <Grid.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#DD000000" Offset="0" />
+                        <GradientStop Color="#00000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Grid.Background>
+
+                <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Top">
+                    <Button
+                        Click="BackButton_Click"
+                        Background="#55141414"
+                        BorderBrush="#44FFFFFF"
+                        BorderThickness="1"
+                        Foreground="White"
+                        CornerRadius="20"
+                        Padding="14,8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE72B;" FontSize="14" />
+                            <TextBlock Text="Quay lại" FontWeight="SemiBold" FontSize="13" />
+                        </StackPanel>
+                    </Button>
+
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                        <TextBlock x:Name="MovieTitleText" FontSize="18" FontWeight="Bold" Foreground="White" />
+                        <TextBlock x:Name="EpisodeSubtitleText" FontSize="12" Foreground="#D4D4D8" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+            <!-- Bottom Controls Bar -->
+            <Grid VerticalAlignment="Bottom" Padding="24,18,24,20">
+                <Grid.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#00000000" Offset="0" />
+                        <GradientStop Color="#EE000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Grid.Background>
+
+                <StackPanel Spacing="10">
+                    <!-- Netflix-style Floating Thumbnail Preview Popup (tracks mouse smoothly above SeekSlider) -->
+                    <Canvas
+                        x:Name="PreviewOverlayCanvas"
+                        Height="156"
+                        Margin="0,0,0,-4"
+                        IsHitTestVisible="False">
+                        <Border
+                            x:Name="PreviewPopupCard"
+                            Width="220"
+                            CornerRadius="8"
+                            Background="#F5121216"
+                            BorderBrush="#66FFFFFF"
+                            BorderThickness="1"
+                            Visibility="Collapsed">
+                            <StackPanel Spacing="0">
+                                <Grid Width="218" Height="122" Background="#FF0B0B0E">
+                                    <Border CornerRadius="7,7,0,0">
+                                        <Image x:Name="PreviewThumbImage" Stretch="UniformToFill" />
+                                    </Border>
+                                    <ProgressRing
+                                        x:Name="PreviewLoadingRing"
+                                        IsActive="False"
+                                        Width="20"
+                                        Height="20"
+                                        Foreground="#E50914"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Top"
+                                        Margin="8"
+                                        Visibility="Collapsed" />
+                                </Grid>
+                                <Border Background="#FF101014" Padding="8,5" CornerRadius="0,0,7,7">
+                                    <TextBlock
+                                        x:Name="PreviewTimeText"
+                                        HorizontalAlignment="Center"
+                                        FontFamily="Consolas"
+                                        FontSize="12.5"
+                                        FontWeight="Bold"
+                                        Foreground="White"
+                                        Text="0:00" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </Canvas>
+
+                    <!-- Seek Bar -->
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock x:Name="CurrentTimeText" Grid.Column="0" Text="0:00" FontFamily="Consolas" FontSize="12" Foreground="#E4E4E7" VerticalAlignment="Center" />
+                        <Slider
+                            x:Name="SeekSlider"
+                            Grid.Column="1"
+                            Minimum="0"
+                            Maximum="100"
+                            Value="0"
+                            IsThumbToolTipEnabled="False"
+                            ValueChanged="SeekSlider_ValueChanged"
+                            PointerCaptureLost="SeekSlider_PointerCaptureLost"
+                            Foreground="#E50914" />
+                        <TextBlock x:Name="DurationText" Grid.Column="2" Text="0:00" FontFamily="Consolas" FontSize="12" Foreground="#A1A1AA" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <!-- Action Buttons Row -->
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Left">
+                            <Button Click="PlayPauseButton_Click" Background="#E50914" Foreground="White" CornerRadius="22" Width="44" Height="44">
+                                <FontIcon x:Name="PlayPauseIcon" Glyph="&#xE769;" FontSize="16" />
+                            </Button>
+
+                            <Button Click="RewindButton_Click" Background="#33FFFFFF" Foreground="White" CornerRadius="18" Padding="12,8" ToolTipService.ToolTip="Lùi 10 giây">
+                                <TextBlock Text="-10s" FontWeight="SemiBold" FontSize="12" />
+                            </Button>
+
+                            <Button Click="ForwardButton_Click" Background="#33FFFFFF" Foreground="White" CornerRadius="18" Padding="12,8" ToolTipService.ToolTip="Tiến 10 giây">
+                                <TextBlock Text="+10s" FontWeight="SemiBold" FontSize="12" />
+                            </Button>
+
+                            <!-- Volume -->
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="8,0,0,0" VerticalAlignment="Center">
+                                <Button Click="MuteButton_Click" Background="Transparent" Foreground="White" Padding="6">
+                                    <FontIcon x:Name="VolumeIcon" Glyph="&#xE767;" FontSize="16" />
+                                </Button>
+                                <Slider x:Name="VolumeSlider" Width="96" Minimum="0" Maximum="100" Value="85" ValueChanged="VolumeSlider_ValueChanged" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <ComboBox
+                                x:Name="SpeedSelector"
+                                SelectedIndex="1"
+                                SelectionChanged="SpeedSelector_SelectionChanged"
+                                Background="#33FFFFFF"
+                                Foreground="White"
+                                BorderThickness="0"
+                                Width="84">
+                                <ComboBoxItem Content="0.75x" Tag="0.75" />
+                                <ComboBoxItem Content="1.0x" Tag="1.0" />
+                                <ComboBoxItem Content="1.25x" Tag="1.25" />
+                                <ComboBoxItem Content="1.5x" Tag="1.5" />
+                                <ComboBoxItem Content="2.0x" Tag="2.0" />
+                            </ComboBox>
+
+                            <Button
+                                Click="FullscreenButton_Click"
+                                Background="#33FFFFFF"
+                                Foreground="White"
+                                CornerRadius="8"
+                                Padding="14,8">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon x:Name="FullscreenIcon" Glyph="&#xE740;" FontSize="14" />
+                                    <TextBlock x:Name="FullscreenLabel" Text="Toàn màn hình" FontSize="12" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

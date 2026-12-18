@@ -1,0 +1,1104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="LixfnetWinUI.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="using:LixfnetWinUI.Views"
+    Title="LIXFNET — Native Windows 11">
+
+    <Grid Background="#141414">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="64" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ================= TOP NETFLIX-STYLE RESPONSIVE HEADER BAR ================= -->
+        <Grid
+            x:Name="TopNavBar"
+            Grid.Row="0"
+            Background="#EE141414"
+            BorderBrush="#1AFFFFFF"
+            BorderThickness="0,0,0,1"
+            Padding="28,0,148,0"
+            SizeChanged="TopNavBar_SizeChanged">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Brand + Exact Web Navigation Tabs (Auto-adapts to Wide / Medium / Narrow Dropdown!) -->
+            <StackPanel x:Name="NavLeftStack" Grid.Column="0" Orientation="Horizontal" Spacing="20" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Image
+                        Source="ms-appx:///Assets/logo.png"
+                        Width="26"
+                        Height="26"
+                        VerticalAlignment="Center" />
+                    <TextBlock
+                        x:Name="BrandTitleText"
+                        Text="LIXFNET"
+                        FontSize="21"
+                        FontWeight="Black"
+                        CharacterSpacing="60"
+                        Foreground="#E50914"
+                        VerticalAlignment="Center" />
+                </StackPanel>
+
+                <!-- Full Inline Tabs (Visible >= 1080px) -->
+                <StackPanel x:Name="NavTabsPanel" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <Button x:Name="NavHomeBtn" Content="Trang chủ" Click="NavHomeBtn_Click" CornerRadius="18" Padding="12,6" FontSize="13" FontWeight="SemiBold" />
+                    <Button x:Name="NavSeriesBtn" Content="Series" Click="NavSeriesBtn_Click" CornerRadius="18" Padding="12,6" FontSize="13" />
+                    <Button x:Name="NavMoviesBtn" Content="Phim" Click="NavMoviesBtn_Click" CornerRadius="18" Padding="12,6" FontSize="13" />
+                    <Button x:Name="NavLatestBtn" Content="Mới &amp; Phổ biến" Click="NavLatestBtn_Click" CornerRadius="18" Padding="12,6" FontSize="13" />
+                    <Button x:Name="NavMyListBtn" Content="LIXFNET của tôi" Click="NavMyListBtn_Click" CornerRadius="18" Padding="12,6" FontSize="13" />
+                    <Button x:Name="NavLanguagesBtn" Content="Duyệt tìm theo ngôn ngữ" Click="NavLanguagesBtn_Click" CornerRadius="18" Padding="12,6" FontSize="13" />
+                </StackPanel>
+
+                <!-- Compact Netflix "Duyệt tìm ⌄" Dropdown Menu (Visible < 1080px so Header NEVER clips!) -->
+                <Button
+                    x:Name="NavCompactMenuBtn"
+                    Visibility="Collapsed"
+                    Background="#2B2B32"
+                    BorderBrush="#36FFFFFF"
+                    BorderThickness="1"
+                    Foreground="White"
+                    CornerRadius="18"
+                    Padding="13,6"
+                    FontSize="13"
+                    FontWeight="SemiBold">
+                    <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                            <MenuFlyoutItem Text="Trang chủ" Click="NavHomeBtn_Click" />
+                            <MenuFlyoutItem Text="Series" Click="NavSeriesBtn_Click" />
+                            <MenuFlyoutItem Text="Phim" Click="NavMoviesBtn_Click" />
+                            <MenuFlyoutItem Text="Mới &amp; Phổ biến" Click="NavLatestBtn_Click" />
+                            <MenuFlyoutItem Text="LIXFNET của tôi" Click="NavMyListBtn_Click" />
+                            <MenuFlyoutItem Text="Duyệt tìm theo ngôn ngữ" Click="NavLanguagesBtn_Click" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <TextBlock x:Name="NavCompactLabel" Text="Trang chủ" />
+                        <FontIcon Glyph="&#xE70D;" FontSize="10" Foreground="#D4D4D8" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <!-- Dedicated Draggable Title Bar Area (keeps SearchBox 100% text-selectable!) -->
+            <Border
+                x:Name="TitleBarDragRegion"
+                Grid.Column="1"
+                Background="Transparent"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch" />
+
+            <!-- Search Input, Offline Downloads, Refresh & User Profile (Matches Web Header!) -->
+            <StackPanel x:Name="NavRightStack" Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <AutoSuggestBox
+                    x:Name="SearchBox"
+                    Width="220"
+                    PlaceholderText="Tìm phim, diễn viên, anime..."
+                    QueryIcon="Find"
+                    QuerySubmitted="SearchBox_QuerySubmitted" />
+                <Grid>
+                    <Button
+                        x:Name="NavDownloadsBtn"
+                        Click="NavDownloadsBtn_Click"
+                        Background="#1FFFFFFF"
+                        Foreground="White"
+                        CornerRadius="18"
+                        Width="36"
+                        Height="36"
+                        ToolTipService.ToolTip="Phim đã tải (Xem Offline)">
+                        <FontIcon Glyph="&#xE896;" FontSize="14" />
+                    </Button>
+                    <Border
+                        x:Name="DownloadBadge"
+                        Background="#E50914"
+                        CornerRadius="8"
+                        Padding="5,0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Margin="0,-3,-3,0"
+                        Visibility="Collapsed"
+                        IsHitTestVisible="False">
+                        <TextBlock x:Name="DownloadBadgeText" FontSize="9.5" FontWeight="Bold" Foreground="White" Text="0" />
+                    </Border>
+                </Grid>
+                <Button
+                    x:Name="NavRefreshBtn"
+                    Click="RefreshButton_Click"
+                    Background="#1FFFFFFF"
+                    Foreground="White"
+                    CornerRadius="18"
+                    Width="36"
+                    Height="36"
+                    ToolTipService.ToolTip="Làm mới danh sách">
+                    <FontIcon Glyph="&#xE72C;" FontSize="14" />
+                </Button>
+
+                <!-- Signed-Out Login Button (Hidden until auth check finishes so zero flash!) -->
+                <Button
+                    x:Name="HeaderLoginBtn"
+                    Visibility="Collapsed"
+                    Click="HeaderLoginBtn_Click"
+                    Background="#E50914"
+                    Foreground="White"
+                    CornerRadius="18"
+                    Padding="16,7"
+                    FontSize="12.5"
+                    FontWeight="Bold"
+                    Content="Đăng nhập" />
+
+                <!-- Signed-In Profile Avatar + Dropdown Menu (Exact Web Orange TR Avatar!) -->
+                <Button
+                    x:Name="HeaderProfileBtn"
+                    Visibility="Collapsed"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Padding="2">
+                    <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                            <MenuFlyoutItem x:Name="ProfileHeaderMenuItem" IsEnabled="False" Text="Tài khoản" />
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem Click="ChangePasswordMenuItem_Click" Text="Đổi mật khẩu">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xE8D7;" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem Click="LogoutMenuItem_Click" Text="Đăng xuất">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xF3B1;" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                        </MenuFlyout>
+                    </Button.Flyout>
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Border
+                            Width="34"
+                            Height="34"
+                            CornerRadius="8"
+                            Background="#EA580C">
+                            <TextBlock
+                                x:Name="ProfileInitialsText"
+                                Text="TR"
+                                FontSize="13"
+                                FontWeight="ExtraBold"
+                                Foreground="White"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center" />
+                        </Border>
+                        <FontIcon Glyph="&#xE70D;" FontSize="10" Foreground="#D4D4D8" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- ================= MAIN SCROLLABLE CONTENT ================= -->
+        <Grid x:Name="MainContentHost" Grid.Row="1" SizeChanged="MainContentHost_SizeChanged">
+            <!-- 1. HOME / CATEGORY VIEW (Smooth Vertical Inertia Scrolling) -->
+            <ScrollViewer
+                x:Name="HomeScrollViewer"
+                VerticalScrollBarVisibility="Auto"
+                HorizontalScrollMode="Disabled"
+                IsScrollInertiaEnabled="True"
+                ViewChanged="HomeScrollViewer_ViewChanged">
+                <StackPanel Spacing="24" Padding="0,16,0,52">
+                    <!-- Category Header Bar for Series / Phim / Mới & Phổ biến (Matches Web Pages!) -->
+                    <Grid x:Name="CategoryHeaderPanel" Padding="36,10,36,0" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
+                            <TextBlock
+                                x:Name="CategoryHeadingText"
+                                FontSize="28"
+                                FontWeight="Black"
+                                Foreground="White"
+                                VerticalAlignment="Center" />
+                            <ComboBox
+                                x:Name="CategoryFilterCombo"
+                                MinWidth="220"
+                                VerticalAlignment="Center"
+                                SelectionChanged="CategoryFilterCombo_SelectionChanged"
+                                Visibility="Collapsed" />
+                            <ProgressRing
+                                x:Name="CategoryFilterSpinner"
+                                IsActive="False"
+                                Width="22"
+                                Height="22"
+                                Foreground="#E50914"
+                                Visibility="Collapsed"
+                                VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Large Full-Width Cinematic Rounded Hero Banner with Native GPU 2-Min Trailer Cycle -->
+                    <Border
+                        x:Name="HeroContainer"
+                        Visibility="Collapsed"
+                        Height="660"
+                        HorizontalAlignment="Stretch"
+                        Margin="36,0,36,4"
+                        CornerRadius="18"
+                        BorderBrush="#24FFFFFF"
+                        BorderThickness="1"
+                        Background="#141418">
+                        <Grid>
+                            <Image x:Name="HeroBackdropImg" Stretch="UniformToFill" />
+
+                            <!-- Native GPU Autoplay Live Preview Video wrapped in Grid host with cinema-slow 2.2s fade -->
+                            <Grid
+                                x:Name="HeroVideoHost"
+                                Visibility="Collapsed"
+                                Opacity="0"
+                                IsHitTestVisible="False">
+                                <Grid.OpacityTransition>
+                                    <ScalarTransition Duration="0:0:2.2" />
+                                </Grid.OpacityTransition>
+                                <MediaPlayerElement
+                                    x:Name="HeroVideoPlayer"
+                                    AreTransportControlsEnabled="False"
+                                    Stretch="UniformToFill" />
+                            </Grid>
+
+                            <!-- Cinematic Bottom & Left Scrims -->
+                            <Border IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#14000000" Offset="0.0" />
+                                        <GradientStop Color="#44141414" Offset="0.54" />
+                                        <GradientStop Color="#F2141414" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Border IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#DF0A0A0E" Offset="0.0" />
+                                        <GradientStop Color="#720A0A0E" Offset="0.42" />
+                                        <GradientStop Color="#000A0A0E" Offset="0.80" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+
+                            <!-- Top-Left LIXFNET Category Badge (matches web HeroBanner!) -->
+                            <StackPanel
+                                Orientation="Horizontal"
+                                Spacing="10"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
+                                Margin="36,28,0,0"
+                                IsHitTestVisible="False">
+                                <Image Source="ms-appx:///Assets/logo.png" Width="26" Height="26" />
+                                <Border Background="#99101014" BorderBrush="#26FFFFFF" BorderThickness="1" CornerRadius="4" Padding="10,4" VerticalAlignment="Center">
+                                    <TextBlock
+                                        x:Name="HeroCategoryBadgeText"
+                                        Text="MỚI CẬP NHẬT HÔM NAY"
+                                        FontSize="11"
+                                        FontWeight="Bold"
+                                        CharacterSpacing="60"
+                                        Foreground="#F4F4F5" />
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Top-Right Hero Mute/Unmute Circular Toggle (matches web HeroBanner!) -->
+                            <Button
+                                x:Name="HeroMuteBtn"
+                                Click="HeroMuteBtn_Click"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Margin="0,26,30,0"
+                                Width="42"
+                                Height="42"
+                                CornerRadius="21"
+                                Background="#99141418"
+                                BorderBrush="#55FFFFFF"
+                                BorderThickness="1"
+                                Foreground="White"
+                                ToolTipService.ToolTip="Bật / Tắt tiếng trailer">
+                                <FontIcon x:Name="HeroMuteIcon" Glyph="&#xE74F;" FontSize="15" />
+                            </Button>
+
+                            <!-- Hero Info Overlay -->
+                            <StackPanel VerticalAlignment="Bottom" MaxWidth="660" HorizontalAlignment="Left" Margin="40,0,40,36" Spacing="10">
+                                <!-- Transparent TMDB Movie Logo (auto-shown when available, like web LIXFNET!) -->
+                                <Image
+                                    x:Name="HeroLogoImg"
+                                    MaxHeight="116"
+                                    MaxWidth="460"
+                                    HorizontalAlignment="Left"
+                                    Stretch="Uniform"
+                                    Visibility="Collapsed" />
+
+                                <TextBlock
+                                    x:Name="HeroTitleText"
+                                    FontSize="44"
+                                    FontWeight="Black"
+                                    Foreground="White"
+                                    TextWrapping="Wrap"
+                                    MaxLines="2"
+                                    TextTrimming="CharacterEllipsis" />
+
+                                <TextBlock
+                                    x:Name="HeroSubTitleText"
+                                    FontSize="12.5"
+                                    FontWeight="SemiBold"
+                                    CharacterSpacing="45"
+                                    Foreground="#D4D4D8" />
+
+                                <TextBlock
+                                    x:Name="HeroMetaText"
+                                    FontSize="13.5"
+                                    Foreground="#E4E4E7"
+                                    FontWeight="SemiBold" />
+
+                                <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,8,0,0">
+                                    <Button
+                                        Click="HeroPlayButton_Click"
+                                        Background="White"
+                                        Foreground="#111111"
+                                        CornerRadius="22"
+                                        Padding="28,12"
+                                        FontWeight="Bold"
+                                        FontSize="14.5">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <FontIcon Glyph="&#xE768;" FontSize="15" />
+                                            <TextBlock Text="Phát" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button
+                                        Click="HeroDetailButton_Click"
+                                        Background="#4D27272F"
+                                        BorderBrush="#3DFFFFFF"
+                                        BorderThickness="1"
+                                        Foreground="White"
+                                        CornerRadius="22"
+                                        Padding="24,12"
+                                        FontWeight="SemiBold"
+                                        FontSize="14.5">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <FontIcon Glyph="&#xE946;" FontSize="15" />
+                                            <TextBlock Text="Thông tin khác" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Right-side Quality & Episode Pills (like web HeroBanner!) -->
+                            <StackPanel
+                                Orientation="Horizontal"
+                                Spacing="8"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom"
+                                Margin="0,0,32,34">
+                                <Border Background="#CC141418" BorderBrush="#2EFFFFFF" BorderThickness="1" CornerRadius="8" Padding="12,6">
+                                    <TextBlock x:Name="HeroEpisodePill" FontSize="12" FontWeight="Bold" Foreground="White" Text="Full" />
+                                </Border>
+                                <Border Background="#CC141418" BorderBrush="#444ADE80" BorderThickness="1" CornerRadius="8" Padding="12,6">
+                                    <TextBlock x:Name="HeroQualityPill" FontSize="12" FontWeight="SemiBold" Foreground="#86EFAC" Text="Đã có bản FHD" />
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Dynamic Netflix Rows (Continue Watching + Virtualized Carousels) -->
+                    <StackPanel x:Name="HomeRowsContainer" Spacing="22" Padding="36,0,36,0" />
+
+                    <!-- Filtered Grid View for Series / Phim Dropdown Selection (Matches Web Series/Movies Filter!) -->
+                    <StackPanel x:Name="CategoryFilteredPanel" Padding="36,0,36,0" Spacing="16" Visibility="Collapsed">
+                        <Grid>
+                            <TextBlock x:Name="CategoryFilterSummaryText" FontSize="18" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                            <TextBlock x:Name="CategoryFilterCountText" FontSize="12" Foreground="#A1A1AA" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                        <ItemsRepeater x:Name="CategoryFilteredRepeater">
+                            <ItemsRepeater.Layout>
+                                <UniformGridLayout
+                                    MinItemWidth="255"
+                                    MinItemHeight="146"
+                                    MinRowSpacing="16"
+                                    MinColumnSpacing="14"
+                                    ItemsStretch="Fill" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate>
+                                    <views:NetflixMovieCard
+                                        HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Stretch"
+                                        CardClicked="SearchMovieCard_CardClicked"
+                                        CardHoverEntered="AnyMovieCard_HoverEntered"
+                                        CardHoverExited="AnyMovieCard_HoverExited" />
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                        <Button
+                            x:Name="CategoryLoadMoreBtn"
+                            Click="CategoryLoadMoreBtn_Click"
+                            HorizontalAlignment="Center"
+                            Margin="0,10,0,0"
+                            Background="#262630"
+                            BorderBrush="#38FFFFFF"
+                            BorderThickness="1"
+                            Foreground="White"
+                            CornerRadius="20"
+                            Padding="28,10"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Content="Tải thêm phim"
+                            Visibility="Collapsed" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 1B. LIXFNET CỦA TÔI VIEW (Matches Web MyListPage: Đang xem dở / Đã lưu / Đã xem / Đã tải) -->
+            <ScrollViewer
+                x:Name="MyListScrollViewer"
+                Visibility="Collapsed"
+                VerticalScrollBarVisibility="Auto"
+                HorizontalScrollMode="Disabled"
+                IsScrollInertiaEnabled="True"
+                ViewChanged="SearchScrollViewer_ViewChanged">
+                <StackPanel Padding="36,24,36,56" Spacing="24">
+                    <Grid>
+                        <TextBlock Text="Danh sách của tôi" FontSize="30" FontWeight="Black" Foreground="White" VerticalAlignment="Center" />
+                        <Border
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Background="#1B1B22"
+                            BorderBrush="#2C2C36"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="4">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Button x:Name="MyListFilterAllBtn" Click="MyListFilterBtn_Click" Tag="all" Content="Tất cả" CornerRadius="7" Padding="14,7" FontSize="12.5" FontWeight="SemiBold" />
+                                <Button x:Name="MyListFilterWatchingBtn" Click="MyListFilterBtn_Click" Tag="watching" Content="Đang xem dở" CornerRadius="7" Padding="14,7" FontSize="12.5" />
+                                <Button x:Name="MyListFilterSavedBtn" Click="MyListFilterBtn_Click" Tag="saved" Content="Đã lưu xem sau" CornerRadius="7" Padding="14,7" FontSize="12.5" />
+                                <Button x:Name="MyListFilterWatchedBtn" Click="MyListFilterBtn_Click" Tag="watched" Content="Đã xem" CornerRadius="7" Padding="14,7" FontSize="12.5" />
+                                <Button x:Name="MyListFilterOfflineBtn" Click="MyListFilterBtn_Click" Tag="offline" Content="Đã tải Offline" CornerRadius="7" Padding="14,7" FontSize="12.5" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                    <StackPanel x:Name="MyListContentPanel" Spacing="28" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 1C. DUYỆT TÌM THEO NGÔN NGỮ VIEW (Matches Web OriginalAudioPage!) -->
+            <ScrollViewer
+                x:Name="LanguagesScrollViewer"
+                Visibility="Collapsed"
+                VerticalScrollBarVisibility="Auto"
+                HorizontalScrollMode="Disabled"
+                IsScrollInertiaEnabled="True"
+                ViewChanged="SearchScrollViewer_ViewChanged">
+                <StackPanel Padding="36,24,36,56" Spacing="18">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <TextBlock Text="Duyệt tìm theo ngôn ngữ" FontSize="30" FontWeight="Black" Foreground="White" />
+                            <TextBlock x:Name="LangMetaText" FontSize="13" Foreground="#A1A1AA" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <ComboBox
+                                x:Name="LangCountryCombo"
+                                MinWidth="210"
+                                SelectionChanged="LangCountryCombo_SelectionChanged" />
+                            <ComboBox
+                                x:Name="LangSortCombo"
+                                MinWidth="200"
+                                SelectionChanged="LangSortCombo_SelectionChanged" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Quick 1-Click Country Pills Bar (Matches Web!) -->
+                    <StackPanel x:Name="LangQuickPillsPanel" Orientation="Horizontal" Spacing="8" />
+
+                    <!-- Loading Ring -->
+                    <ProgressRing
+                        x:Name="LangLoadingRing"
+                        IsActive="False"
+                        Width="38"
+                        Height="38"
+                        Foreground="#E50914"
+                        HorizontalAlignment="Center"
+                        Margin="0,36,0,36"
+                        Visibility="Collapsed" />
+
+                    <!-- Responsive 16:9 Grid -->
+                    <ItemsRepeater x:Name="LangResultsRepeater">
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout
+                                MinItemWidth="255"
+                                MinItemHeight="146"
+                                MinRowSpacing="16"
+                                MinColumnSpacing="14"
+                                ItemsStretch="Fill" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate>
+                                <views:NetflixMovieCard
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch"
+                                    CardClicked="SearchMovieCard_CardClicked"
+                                    CardHoverEntered="AnyMovieCard_HoverEntered"
+                                    CardHoverExited="AnyMovieCard_HoverExited" />
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+
+                    <Button
+                        x:Name="LangLoadMoreBtn"
+                        Click="LangLoadMoreBtn_Click"
+                        HorizontalAlignment="Center"
+                        Margin="0,10,0,0"
+                        Background="#262630"
+                        BorderBrush="#38FFFFFF"
+                        BorderThickness="1"
+                        Foreground="White"
+                        CornerRadius="20"
+                        Padding="28,10"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Content="Tải thêm phim"
+                        Visibility="Collapsed" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 2. VIRTUALIZED FULL-BLEED SEARCH RESULTS GRID (Matches Web SearchResults!) -->
+            <ScrollViewer
+                x:Name="SearchScrollViewer"
+                Visibility="Collapsed"
+                VerticalScrollBarVisibility="Auto"
+                HorizontalScrollMode="Disabled"
+                IsScrollInertiaEnabled="True"
+                ViewChanged="SearchScrollViewer_ViewChanged">
+                <StackPanel Padding="36,24,36,52" Spacing="18">
+                    <Grid>
+                        <TextBlock x:Name="SearchHeadingText" FontSize="22" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                        <Button
+                            Click="ClearSearchBtn_Click"
+                            HorizontalAlignment="Right"
+                            Content="Quay lại Trang chủ"
+                            CornerRadius="18"
+                            Padding="16,7"
+                            Background="#262630"
+                            BorderBrush="#38FFFFFF"
+                            BorderThickness="1"
+                            Foreground="White" />
+                    </Grid>
+
+                    <!-- True Virtualized UniformGridLayout with Full-Bleed 16:9 Netflix Cards -->
+                    <ItemsRepeater x:Name="SearchResultsRepeater">
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout
+                                MinItemWidth="255"
+                                MinItemHeight="146"
+                                MinRowSpacing="16"
+                                MinColumnSpacing="14"
+                                ItemsStretch="Fill" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate>
+                                <views:NetflixMovieCard
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch"
+                                    CardClicked="SearchMovieCard_CardClicked"
+                                    CardHoverEntered="AnyMovieCard_HoverEntered"
+                                    CardHoverExited="AnyMovieCard_HoverExited" />
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 3. OFFLINE DOWNLOADS MANAGER VIEW -->
+            <ScrollViewer
+                x:Name="DownloadsScrollViewer"
+                Visibility="Collapsed"
+                VerticalScrollBarVisibility="Auto"
+                HorizontalScrollMode="Disabled"
+                IsScrollInertiaEnabled="True">
+                <StackPanel Padding="36,24,36,48" Spacing="18" MaxWidth="1120" HorizontalAlignment="Left" Width="1080">
+                    <Grid>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Phim Đã Tải (Xem Offline 100%)" FontSize="26" FontWeight="Black" Foreground="White" />
+                            <TextBlock x:Name="DownloadsPathText" FontSize="12" Foreground="#A1A1AA" />
+                        </StackPanel>
+                        <Button
+                            Click="OpenDownloadsFolderBtn_Click"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Background="#262630"
+                            BorderBrush="#3F3F4D"
+                            BorderThickness="1"
+                            Foreground="White"
+                            CornerRadius="8"
+                            Padding="14,8">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE838;" FontSize="14" />
+                                <TextBlock Text="Mở thư mục lưu phim" FontSize="12" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <StackPanel x:Name="DownloadsListPanel" Spacing="12" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Clean Minimalist Loading Spinner (Hidden by default; shown ONLY on cold fetch / manual refresh!) -->
+            <Grid x:Name="GlobalLoadingOverlay" Background="#CC141414" Visibility="Collapsed">
+                <ProgressRing
+                    IsActive="True"
+                    Width="46"
+                    Height="46"
+                    Foreground="#E50914"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center" />
+            </Grid>
+        </Grid>
+
+        <!-- ================= NETFLIX FLOATING CARD HOVER PREVIEW POPOUT (120fps GPU Glide + Shared Player!) ================= -->
+        <Canvas x:Name="HoverOverlayCanvas" Grid.RowSpan="2">
+            <Border
+                x:Name="CardHoverPopup"
+                Canvas.Left="0"
+                Canvas.Top="0"
+                Width="338"
+                CornerRadius="12"
+                Background="#FF18181D"
+                BorderBrush="#48FFFFFF"
+                BorderThickness="1"
+                Visibility="Collapsed"
+                Opacity="0"
+                PointerEntered="CardHoverPopup_PointerEntered"
+                PointerExited="CardHoverPopup_PointerExited"
+                Tapped="CardHoverPopup_Tapped">
+                <Border.OpacityTransition>
+                    <ScalarTransition Duration="0:0:0.22" />
+                </Border.OpacityTransition>
+                <Border.ScaleTransition>
+                    <Vector3Transition Duration="0:0:0.24" />
+                </Border.ScaleTransition>
+                <Border.TranslationTransition>
+                    <Vector3Transition Duration="0:0:0.24" />
+                </Border.TranslationTransition>
+                <StackPanel Spacing="0">
+                    <!-- 16:9 Live Preview Video Area -->
+                    <Grid Width="336" Height="189" Background="#FF0D0D10">
+                        <Border CornerRadius="11,11,0,0">
+                            <Grid>
+                                <Image x:Name="HoverCardBackdropImg" Stretch="UniformToFill" />
+                                <Grid
+                                    x:Name="HoverVideoHost"
+                                    Visibility="Collapsed"
+                                    Opacity="0"
+                                    IsHitTestVisible="False">
+                                    <Grid.OpacityTransition>
+                                        <ScalarTransition Duration="0:0:0.95" />
+                                    </Grid.OpacityTransition>
+                                    <MediaPlayerElement
+                                        x:Name="HoverCardVideoPlayer"
+                                        AreTransportControlsEnabled="False"
+                                        Stretch="UniformToFill" />
+                                </Grid>
+                                <!-- Subtle bottom vignette -->
+                                <Border IsHitTestVisible="False">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#00000000" Offset="0.45" />
+                                            <GradientStop Color="#E818181D" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                                <!-- Transparent Movie Logo PNG on bottom-left of hover preview -->
+                                <Image
+                                    x:Name="HoverCardLogoImg"
+                                    MaxHeight="48"
+                                    MaxWidth="195"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Bottom"
+                                    Margin="12,0,0,10"
+                                    Stretch="Uniform"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Mute/Unmute Toggle -->
+                        <Button
+                            Click="HoverMuteBtn_Click"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom"
+                            Margin="0,0,10,10"
+                            Width="32"
+                            Height="32"
+                            CornerRadius="16"
+                            Background="#B8141418"
+                            BorderBrush="#66FFFFFF"
+                            BorderThickness="1"
+                            Foreground="White">
+                            <FontIcon x:Name="HoverMuteIcon" Glyph="&#xE74F;" FontSize="12" />
+                        </Button>
+                    </Grid>
+
+                    <!-- Netflix Quick Action Buttons & Metadata (Full Web Parity incl. Continue Watching X & Progress!) -->
+                    <StackPanel Padding="14,10,14,14" Spacing="8">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button
+                                    Click="HoverPlayBtn_Click"
+                                    Width="36"
+                                    Height="36"
+                                    CornerRadius="18"
+                                    Background="White"
+                                    Foreground="#111111"
+                                    BorderThickness="0"
+                                    ToolTipService.ToolTip="Phát ngay">
+                                    <FontIcon Glyph="&#xE768;" FontSize="13" />
+                                </Button>
+                                <Button
+                                    x:Name="HoverMyListBtn"
+                                    Click="HoverMyListBtn_Click"
+                                    Width="36"
+                                    Height="36"
+                                    CornerRadius="18"
+                                    Background="#2A2A32"
+                                    BorderBrush="#66FFFFFF"
+                                    BorderThickness="1"
+                                    Foreground="White"
+                                    ToolTipService.ToolTip="Thêm vào Danh sách của tôi">
+                                    <FontIcon x:Name="HoverMyListIcon" Glyph="&#xE710;" FontSize="13" />
+                                </Button>
+                                <Button
+                                    x:Name="HoverRemoveCwBtn"
+                                    Click="HoverRemoveCwBtn_Click"
+                                    Width="36"
+                                    Height="36"
+                                    CornerRadius="18"
+                                    Background="#2A2A32"
+                                    BorderBrush="#66FFFFFF"
+                                    BorderThickness="1"
+                                    Foreground="White"
+                                    Visibility="Collapsed"
+                                    ToolTipService.ToolTip="Xóa khỏi Tiếp tục xem">
+                                    <FontIcon Glyph="&#xE711;" FontSize="12" />
+                                </Button>
+                                <Button
+                                    Click="HoverDownloadBtn_Click"
+                                    Width="36"
+                                    Height="36"
+                                    CornerRadius="18"
+                                    Background="#2A2A32"
+                                    BorderBrush="#66FFFFFF"
+                                    BorderThickness="1"
+                                    Foreground="White"
+                                    ToolTipService.ToolTip="Tải xem Offline">
+                                    <FontIcon Glyph="&#xE896;" FontSize="13" />
+                                </Button>
+                            </StackPanel>
+
+                            <Button
+                                Click="HoverDetailBtn_Click"
+                                HorizontalAlignment="Right"
+                                Width="36"
+                                Height="36"
+                                CornerRadius="18"
+                                Background="#2A2A32"
+                                BorderBrush="#66FFFFFF"
+                                BorderThickness="1"
+                                Foreground="White"
+                                ToolTipService.ToolTip="Xem chi tiết &amp; tập phim">
+                                <FontIcon Glyph="&#xE70D;" FontSize="13" />
+                            </Button>
+                        </Grid>
+
+                        <!-- Continue Watching Progress Strip inside Hover Card (Exact Web Parity!) -->
+                        <StackPanel x:Name="HoverCwProgressPanel" Spacing="5" Visibility="Collapsed">
+                            <Grid>
+                                <TextBlock
+                                    x:Name="HoverCwEpisodeText"
+                                    FontSize="12"
+                                    FontWeight="Bold"
+                                    Foreground="#E50914"
+                                    VerticalAlignment="Center" />
+                                <TextBlock
+                                    x:Name="HoverCwTimeText"
+                                    FontSize="11.5"
+                                    Foreground="#A1A1AA"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center" />
+                            </Grid>
+                            <ProgressBar
+                                x:Name="HoverCwProgressBar"
+                                Minimum="0"
+                                Maximum="100"
+                                Value="0"
+                                Height="3.5"
+                                Foreground="#E50914" />
+                        </StackPanel>
+
+                        <TextBlock
+                            x:Name="HoverCardTitleText"
+                            FontSize="14.5"
+                            FontWeight="Bold"
+                            Foreground="White"
+                            MaxLines="1"
+                            TextTrimming="CharacterEllipsis" />
+
+                        <StackPanel x:Name="HoverCardMetaRow" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                            <TextBlock x:Name="HoverCardMatchText" FontSize="12" FontWeight="Bold" Foreground="#46D369" Text="95% Phù hợp" />
+                            <Border BorderBrush="#55FFFFFF" BorderThickness="1" CornerRadius="3" Padding="4,0">
+                                <TextBlock x:Name="HoverCardQualityText" FontSize="10" Foreground="#D4D4D8" Text="FHD" />
+                            </Border>
+                            <TextBlock x:Name="HoverCardMetaText" FontSize="11.5" Foreground="#B4B4BE" />
+                        </StackPanel>
+
+                        <TextBlock
+                            x:Name="HoverCardGenresText"
+                            FontSize="11.5"
+                            Foreground="#A1A1AA"
+                            MaxLines="1"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Canvas>
+
+        <!-- ================= DETAIL MODAL OVERLAY ================= -->
+        <views:MovieDetailOverlay
+            x:Name="DetailOverlay"
+            Grid.RowSpan="2" />
+
+        <!-- ================= FULLSCREEN GPU VIDEO PLAYER OVERLAY ================= -->
+        <views:PlayerOverlay
+            x:Name="VideoPlayerOverlay"
+            Grid.RowSpan="2" />
+
+        <!-- ================= FULL-SCREEN NETFLIX LOGIN GATE OVERLAY ================= -->
+        <Grid x:Name="LoginOverlay" Grid.RowSpan="2" Background="#FF0D0D11" Visibility="Collapsed">
+            <!-- Subtle crimson top radial glow -->
+            <Border IsHitTestVisible="False">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#2AE50914" Offset="0.0" />
+                        <GradientStop Color="#000D0D11" Offset="0.45" />
+                        <GradientStop Color="#1AE50914" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+
+            <Border
+                Width="430"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center"
+                Background="#F518181F"
+                BorderBrush="#36FFFFFF"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="34,30,34,32">
+                <StackPanel Spacing="16">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <Image Source="ms-appx:///Assets/logo.png" Width="30" Height="30" />
+                            <TextBlock Text="Đăng nhập LIXFNET" FontSize="22" FontWeight="Black" Foreground="White" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button
+                            x:Name="CloseLoginBtn"
+                            Click="CloseLoginBtn_Click"
+                            HorizontalAlignment="Right"
+                            Width="32"
+                            Height="32"
+                            CornerRadius="16"
+                            Background="#24FFFFFF"
+                            BorderThickness="0"
+                            Foreground="White"
+                            Visibility="Collapsed">
+                            <FontIcon Glyph="&#xE711;" FontSize="12" />
+                        </Button>
+                    </Grid>
+
+                    <TextBlock
+                        Text="Đăng nhập bằng tài khoản LIXFNET để đồng bộ phim đang xem dở, gợi ý theo gu xem và xem phim mượt mà."
+                        FontSize="12.5"
+                        Foreground="#A1A1AA"
+                        TextWrapping="Wrap" />
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Tên đăng nhập" FontSize="12" Foreground="#D4D4D8" FontWeight="SemiBold" />
+                        <TextBox
+                            x:Name="LoginUsernameBox"
+                            PlaceholderText="Nhập tên đăng nhập (vd: tronglich)"
+                            KeyDown="LoginInput_KeyDown" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Mật khẩu" FontSize="12" Foreground="#D4D4D8" FontWeight="SemiBold" />
+                        <PasswordBox
+                            x:Name="LoginPasswordBox"
+                            PlaceholderText="Nhập mật khẩu"
+                            KeyDown="LoginInput_KeyDown" />
+                    </StackPanel>
+
+                    <Border
+                        x:Name="LoginErrorBanner"
+                        Background="#33E50914"
+                        BorderBrush="#88E50914"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12,8"
+                        Visibility="Collapsed">
+                        <TextBlock x:Name="LoginErrorText" FontSize="12" Foreground="#FCA5A5" TextWrapping="Wrap" />
+                    </Border>
+
+                    <Button
+                        x:Name="LoginSubmitBtn"
+                        Click="LoginSubmitBtn_Click"
+                        HorizontalAlignment="Stretch"
+                        Background="#E50914"
+                        Foreground="White"
+                        CornerRadius="8"
+                        Padding="0,12"
+                        FontSize="14.5"
+                        FontWeight="Bold"
+                        Content="Đăng nhập" />
+
+                    <!-- Optional Offline Escape Hatch (only shown if user already has downloaded offline movies) -->
+                    <Button
+                        x:Name="OfflineOnlyBtn"
+                        Click="OfflineOnlyBtn_Click"
+                        HorizontalAlignment="Stretch"
+                        Background="Transparent"
+                        BorderBrush="#2AFFFFFF"
+                        BorderThickness="1"
+                        Foreground="#D4D4D8"
+                        CornerRadius="8"
+                        Padding="0,9"
+                        FontSize="12.5"
+                        Visibility="Collapsed"
+                        Content="Xem phim đã tải (Không cần mạng)" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ================= CHANGE PASSWORD MODAL OVERLAY ================= -->
+        <Grid x:Name="ChangePasswordOverlay" Grid.RowSpan="2" Background="#CC000000" Visibility="Collapsed">
+            <Border
+                Width="400"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center"
+                Background="#F518181D"
+                BorderBrush="#36FFFFFF"
+                BorderThickness="1"
+                CornerRadius="14"
+                Padding="28,24,28,28">
+                <StackPanel Spacing="14">
+                    <Grid>
+                        <TextBlock Text="Đổi mật khẩu" FontSize="20" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                        <Button
+                            Click="CloseChangePwBtn_Click"
+                            HorizontalAlignment="Right"
+                            Width="32"
+                            Height="32"
+                            CornerRadius="16"
+                            Background="#24FFFFFF"
+                            BorderThickness="0"
+                            Foreground="White">
+                            <FontIcon Glyph="&#xE711;" FontSize="12" />
+                        </Button>
+                    </Grid>
+
+                    <PasswordBox x:Name="OldPasswordBox" Header="Mật khẩu hiện tại" PlaceholderText="Nhập mật khẩu cũ" />
+                    <PasswordBox x:Name="NewPasswordBox" Header="Mật khẩu mới" PlaceholderText="Tối thiểu 4 ký tự" />
+                    <PasswordBox x:Name="ConfirmPasswordBox" Header="Xác nhận mật khẩu mới" PlaceholderText="Nhập lại mật khẩu mới" />
+
+                    <Border
+                        x:Name="ChangePwErrorBanner"
+                        Background="#33E50914"
+                        BorderBrush="#88E50914"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="10,8"
+                        Visibility="Collapsed">
+                        <TextBlock x:Name="ChangePwErrorText" FontSize="12" Foreground="#FCA5A5" TextWrapping="Wrap" />
+                    </Border>
+
+                    <Button
+                        x:Name="ChangePwSubmitBtn"
+                        Click="ChangePwSubmitBtn_Click"
+                        HorizontalAlignment="Stretch"
+                        Background="#E50914"
+                        Foreground="White"
+                        CornerRadius="8"
+                        Padding="0,11"
+                        FontSize="13.5"
+                        FontWeight="Bold"
+                        Content="Cập nhật mật khẩu" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ================= FLOATING LIVE DOWNLOAD PROGRESS CARD (Bottom-Right, hidden when modal/player/downloads open) ================= -->
+        <Button
+            x:Name="FloatingDownloadPill"
+            Grid.RowSpan="2"
+            Click="FloatingDownloadPill_Click"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Margin="0,0,24,24"
+            Padding="14,10"
+            Width="300"
+            HorizontalContentAlignment="Stretch"
+            Background="#F218181D"
+            BorderBrush="#55E50914"
+            BorderThickness="1"
+            CornerRadius="10"
+            Visibility="Collapsed">
+            <StackPanel Spacing="6" HorizontalAlignment="Stretch">
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Grid.Column="0" Glyph="&#xE896;" FontSize="12" Foreground="#E50914" VerticalAlignment="Center" />
+                    <TextBlock
+                        x:Name="FloatingDlTitleText"
+                        Grid.Column="1"
+                        FontSize="12"
+                        FontWeight="Bold"
+                        Foreground="White"
+                        MaxLines="1"
+                        TextTrimming="CharacterEllipsis"
+                        VerticalAlignment="Center" />
+                    <TextBlock
+                        x:Name="FloatingDlPctText"
+                        Grid.Column="2"
+                        FontSize="12"
+                        FontWeight="ExtraBold"
+                        Foreground="#FCA5A5"
+                        VerticalAlignment="Center"
+                        Text="0%" />
+                </Grid>
+                <ProgressBar x:Name="FloatingDlBar" Minimum="0" Maximum="100" Value="0" Height="4" Foreground="#E50914" />
+                <TextBlock x:Name="FloatingDlMetaText" FontSize="10.5" Foreground="#A1A1AA" MaxLines="1" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </Button>
+
+        <!-- ================= FLOATING TOAST NOTIFICATION ================= -->
+        <Border
+            x:Name="ToastBanner"
+            Grid.RowSpan="2"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            Margin="0,0,0,28"
+            Background="#EE1F1F28"
+            BorderBrush="#55E50914"
+            BorderThickness="1"
+            CornerRadius="22"
+            Padding="20,10"
+            Visibility="Collapsed"
+            IsHitTestVisible="False">
+            <TextBlock x:Name="ToastText" FontSize="13" FontWeight="SemiBold" Foreground="White" />
+        </Border>
+    </Grid>
+</Window>

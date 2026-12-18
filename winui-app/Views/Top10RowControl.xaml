@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="LixfnetWinUI.Views.Top10RowControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <StackPanel Spacing="10">
+        <!-- Top 10 Row Heading -->
+        <TextBlock
+            x:Name="RowTitleText"
+            FontSize="19"
+            FontWeight="Bold"
+            Foreground="#F5F5F5"
+            Margin="4,0,0,0" />
+
+        <!-- Zero-ScrollViewer Clipped Portrait Top 10 Carousel (GPU Translation.X + Left/Right arrows) -->
+        <Grid
+            x:Name="ViewportGrid"
+            Height="242"
+            SizeChanged="ViewportGrid_SizeChanged"
+            PointerEntered="Carousel_PointerEntered"
+            PointerExited="Carousel_PointerExited">
+            <Grid.Clip>
+                <RectangleGeometry x:Name="ViewportClip" />
+            </Grid.Clip>
+
+            <Canvas Height="242">
+                <StackPanel
+                    x:Name="CardsStrip"
+                    Orientation="Horizontal"
+                    Spacing="10"
+                    Canvas.Top="8">
+                    <StackPanel.TranslationTransition>
+                        <Vector3Transition Duration="0:0:0.34" Components="X" />
+                    </StackPanel.TranslationTransition>
+                </StackPanel>
+            </Canvas>
+
+            <!-- Left Carousel Arrow -->
+            <Button
+                x:Name="ScrollLeftBtn"
+                Click="ScrollLeftBtn_Click"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Stretch"
+                Width="46"
+                Margin="0,8,0,8"
+                CornerRadius="8,0,0,8"
+                Background="#CC101012"
+                BorderThickness="0"
+                Foreground="White"
+                Opacity="0"
+                IsHitTestVisible="False">
+                <Button.OpacityTransition>
+                    <ScalarTransition Duration="0:0:0.16" />
+                </Button.OpacityTransition>
+                <FontIcon Glyph="&#xE76B;" FontSize="22" />
+            </Button>
+
+            <!-- Right Carousel Arrow -->
+            <Button
+                x:Name="ScrollRightBtn"
+                Click="ScrollRightBtn_Click"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Stretch"
+                Width="46"
+                Margin="0,8,0,8"
+                CornerRadius="0,8,8,0"
+                Background="#CC101012"
+                BorderThickness="0"
+                Foreground="White"
+                Opacity="0"
+                IsHitTestVisible="False">
+                <Button.OpacityTransition>
+                    <ScalarTransition Duration="0:0:0.16" />
+                </Button.OpacityTransition>
+                <FontIcon Glyph="&#xE76C;" FontSize="22" />
+            </Button>
+        </Grid>
+    </StackPanel>
+</UserControl>
